@@ -22,6 +22,14 @@
                     └─────────────┘
 ```
 
+## צילומי מסך
+
+| התחברות | רשימת המתכונים |
+|:---:|:---:|
+| ![מסך התחברות](docs/screenshots/login.png) | ![רשימת מתכונים](docs/screenshots/recipes-light.png) |
+| **תצוגת מתכון + ייצוא PDF** | **מצב כהה** |
+| ![תצוגת מתכון](docs/screenshots/recipe-detail.png) | ![מצב כהה](docs/screenshots/recipes-dark.png) |
+
 ## השירותים
 
 | שירות | פורט | תפקיד |
@@ -106,3 +114,9 @@ cd frontend && npm install && npm run dev                                   # ht
 ```
 
 (ב-Vite יש proxy שמעביר `/api` ו-`/auth` ל-8081, כך שאין צורך ב-CORS.)
+
+## 👩‍💻 Author
+
+Yehudit Pollock
+[GitHub](https://github.com/yt314)
+[Email](mailto:y556780305@gmail.com)
