@@ -1,6 +1,6 @@
-# 🍳 Recipe Hub — Micro-services + React
+# 🍳 Recipe Hub — Microservices + React
 
-אפליקציית ניהול מתכונים מלאה, בנויה כמיקרו-סרוויסים עם frontend ב-React.
+A full-featured recipe management application, built as microservices with a React frontend.
 
 ```
                     ┌─────────────┐
@@ -9,12 +9,12 @@
                     └──────┬──────┘
                            │  /api , /auth
                     ┌──────▼──────────┐
-                    │ security-service│  JWT + שער כניסה     :8081
+                    │ security-service│  JWT + gateway       :8081
                     │   (gateway)     │
                     └──────┬──────────┘
-                           │  X-User-Name / X-User-Role (פנימי)
+                           │  X-User-Name / X-User-Role (internal)
                     ┌──────▼──────┐
-                    │ jpa-service │  Users + Recipes CRUD   :8082 (פנימי בלבד)
+                    │ jpa-service │  Users + Recipes CRUD   :8082 (internal only)
                     └──────┬──────┘
                            │
                     ┌──────▼──────┐
@@ -22,98 +22,99 @@
                     └─────────────┘
 ```
 
-## צילומי מסך
+## Screenshots
 
-| התחברות | רשימת המתכונים |
+| Login | Recipe list |
 |:---:|:---:|
-| ![מסך התחברות](docs/screenshots/login.png) | ![רשימת מתכונים](docs/screenshots/recipes-light.png) |
-| **תצוגת מתכון + ייצוא PDF** | **מצב כהה** |
-| ![תצוגת מתכון](docs/screenshots/recipe-detail.png) | ![מצב כהה](docs/screenshots/recipes-dark.png) |
+| ![Login screen](docs/screenshots/login.png) | ![Recipe list](docs/screenshots/recipes-light.png) |
+| **Recipe view + PDF export** | **Dark mode** |
+| ![Recipe detail](docs/screenshots/recipe-detail.png) | ![Dark mode](docs/screenshots/recipes-dark.png) |
 
-## השירותים
+## Services
 
-| שירות | פורט | תפקיד |
+| Service | Port | Role |
 |---|---|---|
-| **frontend** | 3000 | אתר React (Vite). מתחבר, מציג מתכונים, יצירה/עריכה/מחיקה. nginx מגיש ומ-proxy ל-gateway. |
-| **security-service** | 8081 | נקודת הכניסה היחידה. login → JWT, אימות JWT, ומעביר בקשות `/api/recipes` ל-jpa-service עם זהות המשתמש. אין DB. |
-| **jpa-service** | 8082 (פנימי) | נתונים: `users` (אימות) ו-`recipes` (CRUD לפי בעלות). חשוף רק ברשת הפנימית. |
-| **postgres-db** | 5432 | מסד הנתונים. |
+| **frontend** | 3000 | React site (Vite). Login, browse recipes, create/edit/delete. nginx serves the build and proxies to the gateway. |
+| **security-service** | 8081 | The single entry point. login → JWT, JWT validation, and forwards `/api/recipes` requests to jpa-service with the user's identity. No database. |
+| **jpa-service** | 8082 (internal) | Data layer: `users` (authentication) and `recipes` (ownership-based CRUD). Exposed only on the internal network. |
+| **postgres-db** | 5432 | The database. |
 
-## הרצה (הדרך המומלצת)
+## Running (recommended way)
 
-צריך ש-**Docker Desktop** ירוץ, ואז:
+Make sure **Docker Desktop** is running, then:
 
 ```bash
 docker compose up --build
 ```
 
-פותחים את האתר: **http://localhost:3000**
+Open the site: **http://localhost:3000**
 
-## משתמשי דמו (נזרעים אוטומטית)
+## Demo users (seeded automatically)
 
 | username | password | role |
 |---|---|---|
 | admin | admin123 | ADMIN |
 | user  | user123  | USER |
 
-כולם רואים את כל המתכונים (Recipe Hub משותף) ויכולים לדרג ולסמן מועדפים. **עריכה/מחיקה** מוגבלות לבעלים של המתכון או ל-ADMIN (ADMIN יכול לערוך/למחוק הכל).
+Everyone sees all recipes (Recipe Hub is a shared hub) and can rate and favorite them. **Editing/deleting** is restricted to the recipe's owner or to an ADMIN (an ADMIN can edit/delete anything).
 
-## פיצ'רים
+## Features
 
-- 🔐 התחברות עם JWT אמיתי (סיסמה מאומתת מול hash BCrypt)
-- 📝 **הרשמה** של משתמשים חדשים (`/auth/register`) עם התחברות אוטומטית מיד אחרי
-- 👑 הרשאות לפי תפקיד: ADMIN רואה הכל, USER רק את שלו
-- ✏️ יצירה / עריכה / מחיקה של מתכונים (רק לבעלים או ל-ADMIN)
-- 🖼️ **תמונות למתכונים** (לפי URL) עם תצוגה מקדימה ו-fallback אם התמונה נשברת
-- ❤️ **מועדפים** — סימון מתכונים אהובים + סינון "מועדפים בלבד"
-- ⭐ **דירוג כוכבים** — כל משתמש מדרג 1–5, מוצג ממוצע + מספר דירוגים (upsert, לא כפילויות)
-- 🌙 **מצב כהה (Dark mode)** — מתחלף ונשמר ב-localStorage
-- 📊 **סטטיסטיקות** בכותרת (סה"כ מתכונים / שלי / מועדפים) + סינון "שלי בלבד"
-- 👤 **פרופיל משתמש** עם אווטאר (אותיות ראשונות + צבע דטרמיניסטי) — סטטיסטיקות ורשימת המתכונים שלי
-- 📄 **עימוד (pagination)** — 9 מתכונים לעמוד
-- 🖨️ **הדפסה / ייצוא PDF** — כל מתכון ניתן להדפסה בתצוגה נקייה (Save as PDF מהדפדפן)
-- 🔍 חיפוש חופשי + סינון לפי קטגוריה
-- 🏷️ קטגוריות צבעוניות, זמן הכנה, התראות (toasts), מצבי טעינה
-- 🔄 ניתוק אוטומטי כשהטוקן פג
+- 🔐 Login with real JWT (password verified against a BCrypt hash)
+- 📝 **Registration** of new users (`/auth/register`) with automatic login right after
+- 👑 Role-based permissions: ADMIN sees everything, USER sees only their own
+- ✏️ Create / edit / delete recipes (owner or ADMIN only)
+- 🖼️ **Recipe images** (by URL) with preview and a fallback if the image breaks
+- ❤️ **Favorites** — mark favorite recipes + a "favorites only" filter
+- ⭐ **Star ratings** — each user rates 1–5, showing the average + rating count (upsert, no duplicates)
+- 🌙 **Dark mode** — toggles and persists in localStorage
+- 📊 **Stats** in the header (total recipes / mine / favorites) + a "mine only" filter
+- 👤 **User profile** with an avatar (initials + deterministic color) — stats and a list of my recipes
+- 📄 **Pagination** — 9 recipes per page
+- 🖨️ **Print / export to PDF** — every recipe is printable in a clean view (Save as PDF from the browser)
+- 🔍 Free-text search + category filter
+- 🏷️ Colorful categories, prep time, toast notifications, loading states
+- 🌐 **Multi-language UI** (English / Hebrew / Spanish) with RTL support
+- 🔄 Automatic logout when the token expires
 
-## תזרים האימות (איך זה עובד מאחורי הקלעים)
+## Authentication flow (how it works behind the scenes)
 
-1. המשתמש מתחבר ב-frontend → `POST /auth/login`.
-2. `security-service` קורא פנימית ל-`jpa-service`: `GET /internal/users/{username}` ומקבל את ה-hash.
-3. ה-`AuthenticationManager` משווה את הסיסמה מול ה-hash (BCrypt). הצלחה → מנפיק **JWT**.
-4. כל בקשת `/api/recipes` מגיעה עם `Authorization: Bearer <token>`.
-5. ה-gateway מאמת את הטוקן, ומעביר ל-`jpa-service` עם `X-User-Name` ו-`X-User-Role`.
-6. `jpa-service` סומך על הכותרות (הוא נגיש רק פנימית) ומחיל את חוקי הבעלות.
+1. The user logs in on the frontend → `POST /auth/login`.
+2. `security-service` calls `jpa-service` internally: `GET /internal/users/{username}` and receives the hash.
+3. The `AuthenticationManager` compares the password against the hash (BCrypt). On success → issues a **JWT**.
+4. Every `/api/recipes` request arrives with `Authorization: Bearer <token>`.
+5. The gateway validates the token and forwards to `jpa-service` with `X-User-Name` and `X-User-Role`.
+6. `jpa-service` trusts those headers (it's only reachable internally) and applies the ownership rules.
 
-## איכות ובדיקות
+## Quality & tests
 
-- ✅ **24 בדיקות אוטומטיות** (JUnit 5 + Mockito): jpa-service (19) — RecipeService, RatingService, FavoriteService, InternalUserService + טעינת context (H2); security-service (5) — JwtUtil + context.
-- ✅ **ולידציה של קלט** (Jakarta Validation) — כותרת ריקה / דירוג מחוץ ל-1–5 מחזירים **400** עם הודעה ברורה.
-- ✅ **Actuator** — `GET http://localhost:8081/actuator/health` (מחזיר `UP`).
-- ✅ **CI** ב-GitHub Actions (`.github/workflows/ci.yml`) — בונה ובודק את שני השירותים + ה-frontend בכל push/PR.
+- ✅ **24 automated tests** (JUnit 5 + Mockito): jpa-service (19) — RecipeService, RatingService, FavoriteService, InternalUserService + context load (H2); security-service (5) — JwtUtil + context.
+- ✅ **Input validation** (Jakarta Validation) — an empty title / a rating outside 1–5 return **400** with a clear message.
+- ✅ **Actuator** — `GET http://localhost:8081/actuator/health` (returns `UP`).
+- ✅ **CI** on GitHub Actions (`.github/workflows/ci.yml`) — builds and tests both services + the frontend on every push/PR.
 
-הרצת הבדיקות מקומית:
+Running the tests locally:
 ```bash
 cd jpa-service && ./mvnw clean test
 cd security-service && ./mvnw clean test
 ```
 
-## פיתוח מקומי (בלי דוקר)
+## Local development (without Docker)
 
-צריך JDK 17. בשלושה טרמינלים:
+Requires JDK 17. In three terminals:
 
 ```bash
-# 1) Postgres (או הרצת jpa בפרופיל local עם H2)
-cd jpa-service && ./mvnw spring-boot:run -Dspring-boot.run.profiles=local   # H2, פורט 8082
+# 1) Postgres (or run jpa with the local profile using H2)
+cd jpa-service && ./mvnw spring-boot:run -Dspring-boot.run.profiles=local   # H2, port 8082
 
 # 2) security-service
-cd security-service && ./mvnw spring-boot:run                               # פורט 8081
+cd security-service && ./mvnw spring-boot:run                               # port 8081
 
 # 3) frontend
 cd frontend && npm install && npm run dev                                   # http://localhost:5173
 ```
 
-(ב-Vite יש proxy שמעביר `/api` ו-`/auth` ל-8081, כך שאין צורך ב-CORS.)
+(Vite has a proxy that forwards `/api` and `/auth` to 8081, so no CORS setup is needed.)
 
 ## 👩‍💻 Author
 
